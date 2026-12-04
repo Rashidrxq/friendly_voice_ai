@@ -1,7 +1,7 @@
 import SignalsmithStretch from './vendor/stretch.mjs';
 
 const $ = id => document.getElementById(id);
-const names = {meera: 'Meera', arjun: 'Arjun'};
+const names = {rasa: 'Rasa', meera: 'Meera', arjun: 'Arjun'};
 let mode = 'text';
 let state = 'idle';
 let voices = {};
@@ -11,14 +11,20 @@ let previewVersion = 0;
 let showingSample = true;
 const pitchByVoice = {meera: 3.5, arjun: 4.5};
 
+function selectedVoice() {
+  return mode === 'mic' ? $('micVoice').value : $('voice').value;
+}
+
 function update() {
   const microphone = mode === 'mic';
-  const voice = $('voice').value;
+  const voice = selectedVoice();
   const hasReference = Boolean(voices[voice]?.reference);
   if (!hasReference) $('reference').checked = false;
   const reference = $('reference').checked;
   const live = !reference && microphone && $('monitor').checked;
   $('refBox').hidden = !hasReference;
+  $('ttsVoiceRow').hidden = microphone;
+  $('micVoiceRow').hidden = !microphone;
   $('textPane').hidden = microphone;
   $('micPane').hidden = !microphone;
   $('textMode').setAttribute('aria-pressed', String(!microphone));
@@ -71,7 +77,7 @@ async function preview(blob, title, kind, version, sample = false) {
 }
 
 async function sample() {
-  const voice = $('voice').value;
+  const voice = selectedVoice();
   const version = ++previewVersion;
   try {
     const response = await fetch('/examples/' + voice + '.wav');
@@ -127,7 +133,7 @@ async function startMic() {
   state = 'opening';
   update();
   $('player').pause();
-  const session = {chunks: [], reference: $('reference').checked, voice: $('voice').value};
+  const session = {chunks: [], reference: $('reference').checked, voice: selectedVoice()};
   take = session;
   session.ctx = new AudioContext({latencyHint: 'interactive'});
   session.live = !session.reference && $('monitor').checked;
@@ -211,7 +217,7 @@ async function act() {
     else {
       state = 'rendering';
       update();
-      const voice = $('voice').value;
+      const voice = selectedVoice();
       const reference = $('reference').checked;
       const result = await render('/api/speak', {headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({voice, text: $('script').value, reference})});
@@ -230,16 +236,16 @@ async function act() {
 function changeMode(next) {
   mode = next;
   $('message').textContent = '';
-  $('voice').options[0].text = mode === 'mic' ? 'Feminine' : 'Meera · Female';
-  $('voice').options[1].text = mode === 'mic' ? 'Masculine' : 'Arjun · Male';
+  $('shift').value = pitchByVoice[$('micVoice').value];
+  if (showingSample) sample();
   update();
 }
 
 $('action').onclick = act;
 $('textMode').onclick = () => changeMode('text');
 $('micMode').onclick = () => changeMode('mic');
-$('voice').onchange = () => { $('shift').value = pitchByVoice[$('voice').value]; update(); if (showingSample) sample(); };
-$('shift').oninput = () => { pitchByVoice[$('voice').value] = Number($('shift').value); update(); };
+$('voice').onchange = $('micVoice').onchange = () => { $('shift').value = pitchByVoice[$('micVoice').value]; update(); if (showingSample) sample(); };
+$('shift').oninput = () => { pitchByVoice[$('micVoice').value] = Number($('shift').value); update(); };
 $('script').oninput = $('monitor').onchange = $('reference').onchange = update;
 window.addEventListener('pagehide', () => dispose(take));
 update();

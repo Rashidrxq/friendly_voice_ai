@@ -6,13 +6,12 @@ import subprocess
 import tempfile
 import threading
 import wave
-from functools import lru_cache
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from setup_voices import HASHES, MODELS, ROOT
+from setup_voices import HASHES, MODELS, RASA_DIR, ROOT
 
 WEB = ROOT / "web"
 PORT = int(os.environ.get("PORT", "8765"))
@@ -33,12 +32,34 @@ def model_path(voice):
 
 
 def has_model(voice):
+    if voice == "rasa":
+        return (RASA_DIR / ".ready").is_file()
     path = model_path(voice)
     return path.is_file() and Path(str(path) + ".json").is_file()
 
 
-@lru_cache(maxsize=1 if PUBLIC_HOST else 2)
+# Synthesis requests are serialized by ENGINE; evict before allocating another
+# ONNX session on the small hosted instance.
+_loaded = {}
+
+
 def load_voice(voice):
+    if voice in _loaded:
+        return _loaded[voice]
+    if PUBLIC_HOST:
+        _loaded.clear()
+    if voice == "rasa":
+        if not has_model(voice):
+            raise SetupError("Run python setup_voices.py to install Indic Tiny Malayalam.")
+        import rasa_voice
+        engine = rasa_voice.load()
+    else:
+        engine = load_piper(voice)
+    _loaded[voice] = engine
+    return engine
+
+
+def load_piper(voice):
     if not has_model(voice):
         raise SetupError("Run python setup_voices.py to install the Malayalam voices.")
     try:
@@ -69,7 +90,10 @@ def synthesize(voice, text):
     engine = load_voice(voice)
     buffer = io.BytesIO()
     with wave.open(buffer, "wb") as out:
-        if voice == "arjun" and len(parts) == 1:
+        if voice == "rasa":
+            import rasa_voice
+            rasa_voice.write(out, engine, parts)
+        elif voice == "arjun" and len(parts) == 1:
             engine.synthesize_wav(parts[0], out)
         else:
             write_conversation(out, engine, voice, parts)
@@ -77,6 +101,8 @@ def synthesize(voice, text):
 
 
 def reference_config(voice):
+    if voice == "rasa":
+        return None
     model_path(voice)
     repo = Path(os.environ.get("SEED_VC_DIR", "")) / "inference_v2.py"
     python = Path(os.environ.get("SEED_VC_PYTHON", ""))
@@ -139,13 +165,13 @@ class Studio(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/voices":
             return self.json(200, {v: {"tts": has_model(v), "reference": bool(reference_config(v))}
-                                   for v in HASHES})
+                                   for v in ("rasa", *HASHES)})
         static = {"/": ("index.html", "text/html; charset=utf-8"),
                   "/style.css": ("style.css", "text/css"),
                   "/studio.js": ("studio.js", "text/javascript"),
                   "/capture.js": ("capture.js", "text/javascript"),
                   "/vendor/stretch.mjs": ("vendor/stretch.mjs", "text/javascript")}
-        if path in ("/examples/meera.wav", "/examples/arjun.wav", "/examples/meera-original.wav"):
+        if path in ("/examples/rasa.wav", "/examples/meera.wav", "/examples/arjun.wav", "/examples/meera-original.wav"):
             return self.send_bytes(200, "audio/wav", (ROOT / path[1:]).read_bytes())
         if path not in static:
             return self.json(404, {"error": "Page not found."})

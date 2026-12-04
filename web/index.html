@@ -14,11 +14,12 @@
     <section class="desk" aria-label="Voice editor">
       <div class="switch" aria-label="Input mode"><button id="textMode" aria-pressed="true">Text to voice</button><button id="micMode" aria-pressed="false">Microphone</button></div>
       <fieldset id="controls">
-        <div class="row"><label for="voice">Output voice</label><select id="voice"><option value="meera">Meera · Female</option><option value="arjun">Arjun · Male</option></select></div>
+        <div class="row" id="ttsVoiceRow"><label for="voice">Output voice</label><select id="voice"><option value="rasa">Rasa · Conversation</option><option value="meera">Meera · Female</option><option value="arjun">Arjun · Male</option></select></div>
+        <div class="row" id="micVoiceRow" hidden><label for="micVoice">Output voice</label><select id="micVoice"><option value="meera">Feminine</option><option value="arjun">Masculine</option></select></div>
         <div id="textPane">
           <div class="row"><label for="script">Your text</label><small id="count"></small></div>
           <textarea id="script" lang="ml" maxlength="600" rows="5">ഇയ്യ് എവിടെയാ? [beat] ഞാൻ മാനാഞ്ചിറേലുണ്ട്. [breath] [softly] മെല്ലെ വന്നാ മതി. ഒരു ചായ കുടിച്ചിട്ട് പോവാം.</textarea>
-          <p class="hint">Write in spoken Malayalam. Use [beat] for a short pause, [breath] for a quiet inhale, or [softly] for a gentler phrase.</p>
+          <p class="hint">Write in spoken Malayalam. Use [beat] for a short pause, [breath] for a breath break, or [softly] for a gentler phrase.</p>
         </div>
         <div id="micPane" hidden>
           <label for="shift">Pitch shift <output id="shiftValue"></output></label>
@@ -33,13 +34,13 @@
     </section>
     <section class="listen" aria-labelledby="previewTitle">
       <div class="reel"><div class="row"><span>OUTPUT</span><span>● &nbsp; MONO</span></div><canvas id="wave" width="720" height="140" aria-label="Audio waveform"></canvas><div class="row scale"><span>0:00</span><span id="duration"></span></div></div>
-      <div class="playback"><p id="kind">VOICE SAMPLE</p><h2 id="previewTitle">Meera</h2>
+      <div class="playback"><p id="kind">VOICE SAMPLE</p><h2 id="previewTitle">Rasa</h2>
         <audio id="player" controls preload="auto" aria-label="Voice playback"></audio>
         <a id="download" download="friendly-voice.wav">↓ &nbsp; Download WAV</a>
       </div>
     </section>
   </div>
-  <details><summary>About the voices</summary><p>Meera uses a lower register and quicker phrasing for conversational Malayalam. <a href="/examples/meera-original.wav">Hear the original delivery of the same sample</a>. Arjun is the male Malayalam voice. The microphone presets adjust pitch and vocal resonance in your browser. The requested ages and regional accent are listening targets. For a specific Malabar voice, configure a consenting adult speaker’s recording using the reference setup in the README.</p></details>
+  <details><summary>About the voices</summary><p>Rasa uses the conversation setting in <a href="https://huggingface.co/sulabhkatiyar/indic-tiny-tts-malayalam">Indic Tiny TTS Malayalam</a> by Sulabh Katiyar, trained on <a href="https://huggingface.co/datasets/ai4bharat/Rasa">AI4Bharat Rasa</a>. Compare <a href="/examples/rasa.wav">Rasa</a> and <a href="/examples/meera.wav">Meera</a> on the same words.</p><p>Meera uses a lower register and quicker phrasing for conversational Malayalam. <a href="/examples/meera-original.wav">Hear the original delivery of the same sample</a>. Arjun is the male Malayalam voice. The microphone presets adjust pitch and vocal resonance in your browser. The requested ages and regional accent are listening targets. For a specific Malabar voice, configure a consenting adult speaker’s recording using the reference setup in the README.</p></details>
 </main>
 <script type="module" src="/studio.js"></script>
 </body></html>

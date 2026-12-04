@@ -2,7 +2,11 @@
 
 A local Malayalam voice studio with two inputs. Type Malayalam to generate a voice note, or speak into a microphone to hear and record a changed voice. The default flows run on a CPU. After setup, speech stays on your computer and generation works offline.
 
-**Compare Meera on the same Malayalam line.** [Conversation delivery](examples/meera.wav) · [Original delivery](examples/meera-original.wav). The conversation preset uses shorter phoneme durations and a lower pitch while preserving vocal resonance. The line uses colloquial wording and a Mananchira meeting place. Age 22 and a Kozhikode accent are casting targets for listener review.
+**Compare the two female models** on the same Mananchira line. [Rasa audio](examples/rasa.wav) · [Meera audio](examples/meera.wav). Rasa is now the initial text voice. It runs Sulabh Katiyar’s [Indic Tiny TTS Malayalam](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-malayalam/tree/9069008871542a03f7a737da99f4bc91af5f76bb) acoustic model and Vocos vocoder at 24 kHz with the conversation style learned from [AI4Bharat Rasa](https://huggingface.co/datasets/ai4bharat/Rasa). The studio uses the released weights without fine-tuning. It preserves the model’s own pitch and vocal resonance. For this voice, `[breath]` leaves a quiet break and `[softly]` lowers the following passage’s level. The live microphone uses the separate real-time processor.
+
+The acoustic weights and training data are credited under CC BY 4.0, the Vocos weights under MIT. Setup verifies the upstream manifest and installs the code, data-table notices and [model licence](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-malayalam/blob/9069008871542a03f7a737da99f4bc91af5f76bb/LICENSE.md). Kozhikode identity and perceived age still require a listening test with people familiar with the dialect.
+
+**Compare Meera’s two deliveries.** [Conversation delivery](examples/meera.wav) · [Original delivery](examples/meera-original.wav). The conversation preset uses shorter phoneme durations and a lower pitch while preserving vocal resonance. The line uses colloquial wording and a Mananchira meeting place. Age 22 and a Kozhikode accent are casting targets for listener review.
 
 > ഇയ്യ് എവിടെയാ? [beat] ഞാൻ മാനാഞ്ചിറേലുണ്ട്. [breath] [softly] മെല്ലെ വന്നാ മതി. ഒരു ചായ കുടിച്ചിട്ട് പോവാം.
 
@@ -12,7 +16,7 @@ Write in Malayalam script. The studio interprets `[beat]` as a 130 ms pause, `[b
 
 ## Run on Windows
 
-Install 64-bit Python 3.11 or 3.12, download or clone this repository, then double-click **start_windows.bat**. On first run it creates a virtual environment, installs Piper, and downloads about 120 MiB of voice models. Open **http://127.0.0.1:8765** in Chrome or Edge. Leave the terminal open while using the studio.
+Install 64-bit Python 3.11 or 3.12, download or clone this repository, then double-click **start_windows.bat**. On first run it creates a virtual environment, installs Piper, and downloads about 215 MiB of voice models. Open **http://127.0.0.1:8765** in Chrome or Edge. Leave the terminal open while using the studio.
 
 ## Run on Linux or macOS
 
@@ -30,7 +34,7 @@ Open **http://127.0.0.1:8765**. On subsequent runs activate the environment and 
 
 ## Using the studio
 
-- **Text to voice** — select Meera or Arjun, enter Malayalam in its native script, and generate. Short conversational sentences and punctuation give you control over wording and pauses. Play or download the resulting mono WAV.
+- **Text to voice** — select Rasa, Meera or Arjun, enter Malayalam in its native script, and generate. Short conversational sentences and punctuation give you control over wording and pauses. Play or download the resulting mono WAV.
 - **Microphone** — select Feminine or Masculine, allow microphone access, and speak in your own dialect. Use the pitch control to audition lighter or deeper settings. The processor shifts pitch and formants independently while your words and timing pass through directly. Record and save a take of up to 60 seconds, or enable **Live conversation** for continuous output until you stop. Use headphones for live monitoring. Live sessions do not record a clip.
 - **Communication** — download a clip and send it as a voice message. For a call, the browser plays to its selected system output. Routing that audio into a meeting app requires a virtual audio device or system loopback routing. This app does not install a system microphone.
 
