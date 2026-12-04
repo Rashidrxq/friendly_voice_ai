@@ -16,6 +16,8 @@ from setup_voices import HASHES, MODELS, ROOT
 
 WEB = ROOT / "web"
 PORT = int(os.environ.get("PORT", "8765"))
+PUBLIC_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+BIND_HOST = "0.0.0.0" if PUBLIC_HOST else "127.0.0.1"
 ENGINE = threading.Lock()
 MAX_PCM_BYTES = 12_000_000
 
@@ -35,7 +37,7 @@ def has_model(voice):
     return path.is_file() and Path(str(path) + ".json").is_file()
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=1 if PUBLIC_HOST else 2)
 def load_voice(voice):
     if not has_model(voice):
         raise SetupError("Run python setup_voices.py to install the Malayalam voices.")
@@ -100,6 +102,8 @@ def validate_clip(data):
 
 
 class Studio(BaseHTTPRequestHandler):
+    timeout = 30
+
     def send_bytes(self, status, mime, data):
         self.send_response(status)
         self.send_header("Content-Type", mime)
@@ -133,11 +137,15 @@ class Studio(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path not in ("/api/speak", "/api/convert"):
             return self.json(404, {"error": "Unknown endpoint."})
-        local_hosts = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
         host = self.headers.get("Host")
         origin = self.headers.get("Origin")
-        if host not in local_hosts or (origin and origin != f"http://{host}"):
-            return self.json(403, {"error": "Open the studio on localhost."})
+        if PUBLIC_HOST:
+            allowed = host == PUBLIC_HOST and (origin is None or origin == f"https://{PUBLIC_HOST}")
+        else:
+            local_hosts = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+            allowed = host in local_hosts and (origin is None or origin == f"http://{host}")
+        if not allowed:
+            return self.json(403, {"error": "Open the studio at its configured address."})
         if not ENGINE.acquire(blocking=False):
             return self.json(429, {"error": "Another clip is rendering. Try again when it finishes."})
         try:
@@ -175,5 +183,6 @@ class Studio(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Open http://127.0.0.1:{PORT}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", PORT), Studio).serve_forever()
+    url = f"https://{PUBLIC_HOST}" if PUBLIC_HOST else f"http://{BIND_HOST}:{PORT}"
+    print(f"Open {url}", flush=True)
+    ThreadingHTTPServer((BIND_HOST, PORT), Studio).serve_forever()
