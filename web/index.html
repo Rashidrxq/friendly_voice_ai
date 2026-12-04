@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#242127"><title>Friendly Voice · Malayalam voice studio</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="brand"><span class="logo" aria-hidden="true">ıΙı</span>Friendly Voice</div><span lang="ml">മലയാളം</span></header>
+<main>
+  <h1>Voice studio<span>.</span></h1>
+  <p class="intro">Write a line in Malayalam or change your voice as you speak.</p>
+  <div class="layout">
+    <section class="desk" aria-label="Voice editor">
+      <div class="switch" aria-label="Input mode"><button id="textMode" aria-pressed="true">Text to voice</button><button id="micMode" aria-pressed="false">Microphone</button></div>
+      <fieldset id="controls">
+        <div class="row"><label for="voice">Output voice</label><select id="voice"><option value="meera">Meera · Female</option><option value="arjun">Arjun · Male</option></select></div>
+        <div id="textPane">
+          <div class="row"><label for="script">Your text</label><small id="count"></small></div>
+          <textarea id="script" lang="ml" maxlength="600" rows="5">ചായ കുടിച്ചോ? വൈകുന്നേരം കോഴിക്കോട് ബീച്ചിൽ കണ്ടാലോ?</textarea>
+          <p class="hint">Write it the way you’d say it, in Malayalam script.</p>
+        </div>
+        <div id="micPane" hidden>
+          <label for="shift">Pitch shift <output id="shiftValue"></output></label>
+          <input id="shift" type="range" min="0" max="9" step="0.5" value="4.5">
+          <label class="check"><input id="monitor" type="checkbox"> Live conversation · headphones or virtual cable</label>
+          <p class="hint" id="micHint">Speak in your usual accent. Record up to 60 seconds.</p>
+        </div>
+        <label class="check" id="refBox" hidden><input id="reference" type="checkbox"> Use local Malabar reference voice</label>
+      </fieldset>
+      <button id="action" class="primary">Generate voice</button>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+    <section class="listen" aria-labelledby="previewTitle">
+      <div class="reel"><div class="row"><span>OUTPUT</span><span>● &nbsp; MONO</span></div><canvas id="wave" width="720" height="140" aria-label="Audio waveform"></canvas><div class="row scale"><span>0:00</span><span id="duration"></span></div></div>
+      <div class="playback"><p id="kind">VOICE SAMPLE</p><h2 id="previewTitle">Meera</h2>
+        <audio id="player" controls preload="auto" aria-label="Voice playback"></audio>
+        <a id="download" download="friendly-voice.wav">↓ &nbsp; Download WAV</a>
+      </div>
+    </section>
+  </div>
+  <details><summary>About the voices</summary><p>Meera and Arjun are Malayalam synthesis models. The microphone presets adjust pitch and vocal resonance in your browser. The requested ages and regional accent are listening targets. For a specific Malabar voice, configure a consenting adult speaker’s recording using the reference setup in the README.</p></details>
+</main>
+<script type="module" src="/studio.js"></script>
+</body></html>
