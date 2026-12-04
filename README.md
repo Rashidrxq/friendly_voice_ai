@@ -2,7 +2,13 @@
 
 A local Malayalam voice studio with two inputs. Type Malayalam to generate a voice note, or speak into a microphone to hear and record a changed voice. The default flows run on a CPU. After setup, speech stays on your computer and generation works offline.
 
-**Listen to the actual outputs:** [Meera · female](examples/meera.wav) · [Arjun · male](examples/arjun.wav). [Arjun through the feminine microphone preset](examples/arjun-feminine.wav) uses the same source line. Both synthesis voices say “ചായ കുടിച്ചോ? വൈകുന്നേരം കോഴിക്കോട് ബീച്ചിൽ കണ്ടാലോ?”
+**Compare Meera on the same Malayalam line.** [Conversation delivery](examples/meera.wav) · [Original delivery](examples/meera-original.wav). The conversation preset uses shorter phoneme durations and a lower pitch while preserving vocal resonance. The line uses colloquial wording and a Mananchira meeting place. Age 22 and a Kozhikode accent are casting targets for listener review.
+
+> ഇയ്യ് എവിടെയാ? [beat] ഞാൻ മാനാഞ്ചിറേലുണ്ട്. [breath] [softly] മെല്ലെ വന്നാ മതി. ഒരു ചായ കുടിച്ചിട്ട് പോവാം.
+
+Write in Malayalam script. The studio interprets `[beat]` as a 130 ms pause, `[breath]` as a quiet synthesized inhale, and `[softly]` as a softer delivery of the next text passage. Meera’s soft passages also add a trace of air under voiced sounds. The text you type supplies the dialect. The controls use Piper synthesis parameters and Praat pitch processing. There is no ElevenLabs stability slider in this build.
+
+[Arjun](examples/arjun.wav) and the [microphone conversion example](examples/arjun-feminine.wav) demonstrate the original tea-at-the-beach line. The microphone slider starts at +3.5 semitones for the feminine preset, adjustable for the speaker’s starting pitch.
 
 ## Run on Windows
 

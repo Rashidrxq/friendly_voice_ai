@@ -45,15 +45,34 @@ def load_voice(voice):
         from piper_tts import PiperVoice
     except ImportError as exc:
         raise SetupError("Install requirements.txt in the active Python environment.") from exc
-    return PiperVoice.load(model_path(voice))
+    path = model_path(voice)
+    if not PUBLIC_HOST:
+        return PiperVoice.load(path)
+
+    # Keep short conversational phrases responsive on the single shared CPU.
+    import onnxruntime
+    from piper_tts import PiperConfig
+    options = onnxruntime.SessionOptions()
+    options.intra_op_num_threads = 1
+    options.inter_op_num_threads = 1
+    with Path(str(path) + ".json").open(encoding="utf-8") as source:
+        config = PiperConfig.from_dict(json.load(source))
+    session = onnxruntime.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
+    return PiperVoice(config=config, session=session)
 
 
 def synthesize(voice, text):
     if not isinstance(text, str) or not 1 <= len(text.strip()) <= 600:
         raise ValueError("Enter between 1 and 600 characters.")
+    from delivery import script_parts, write_conversation
+    parts = script_parts(text.strip())
+    engine = load_voice(voice)
     buffer = io.BytesIO()
     with wave.open(buffer, "wb") as out:
-        load_voice(voice).synthesize_wav(text.strip(), out)
+        if voice == "arjun" and len(parts) == 1:
+            engine.synthesize_wav(parts[0], out)
+        else:
+            write_conversation(out, engine, voice, parts)
     return buffer.getvalue()
 
 
@@ -126,7 +145,7 @@ class Studio(BaseHTTPRequestHandler):
                   "/studio.js": ("studio.js", "text/javascript"),
                   "/capture.js": ("capture.js", "text/javascript"),
                   "/vendor/stretch.mjs": ("vendor/stretch.mjs", "text/javascript")}
-        if path in ("/examples/meera.wav", "/examples/arjun.wav"):
+        if path in ("/examples/meera.wav", "/examples/arjun.wav", "/examples/meera-original.wav"):
             return self.send_bytes(200, "audio/wav", (ROOT / path[1:]).read_bytes())
         if path not in static:
             return self.json(404, {"error": "Page not found."})

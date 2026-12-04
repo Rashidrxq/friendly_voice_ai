@@ -9,6 +9,7 @@ let take = null;
 let outputUrl = null;
 let previewVersion = 0;
 let showingSample = true;
+const pitchByVoice = {meera: 3.5, arjun: 4.5};
 
 function update() {
   const microphone = mode === 'mic';
@@ -237,8 +238,9 @@ function changeMode(next) {
 $('action').onclick = act;
 $('textMode').onclick = () => changeMode('text');
 $('micMode').onclick = () => changeMode('mic');
-$('voice').onchange = () => { update(); if (showingSample) sample(); };
-$('script').oninput = $('shift').oninput = $('monitor').onchange = $('reference').onchange = update;
+$('voice').onchange = () => { $('shift').value = pitchByVoice[$('voice').value]; update(); if (showingSample) sample(); };
+$('shift').oninput = () => { pitchByVoice[$('voice').value] = Number($('shift').value); update(); };
+$('script').oninput = $('monitor').onchange = $('reference').onchange = update;
 window.addEventListener('pagehide', () => dispose(take));
 update();
 sample();

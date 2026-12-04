@@ -17,12 +17,12 @@
         <div class="row"><label for="voice">Output voice</label><select id="voice"><option value="meera">Meera · Female</option><option value="arjun">Arjun · Male</option></select></div>
         <div id="textPane">
           <div class="row"><label for="script">Your text</label><small id="count"></small></div>
-          <textarea id="script" lang="ml" maxlength="600" rows="5">ചായ കുടിച്ചോ? വൈകുന്നേരം കോഴിക്കോട് ബീച്ചിൽ കണ്ടാലോ?</textarea>
-          <p class="hint">Write it the way you’d say it, in Malayalam script.</p>
+          <textarea id="script" lang="ml" maxlength="600" rows="5">ഇയ്യ് എവിടെയാ? [beat] ഞാൻ മാനാഞ്ചിറേലുണ്ട്. [breath] [softly] മെല്ലെ വന്നാ മതി. ഒരു ചായ കുടിച്ചിട്ട് പോവാം.</textarea>
+          <p class="hint">Write in spoken Malayalam. Use [beat] for a short pause, [breath] for a quiet inhale, or [softly] for a gentler phrase.</p>
         </div>
         <div id="micPane" hidden>
           <label for="shift">Pitch shift <output id="shiftValue"></output></label>
-          <input id="shift" type="range" min="0" max="9" step="0.5" value="4.5">
+          <input id="shift" type="range" min="0" max="9" step="0.5" value="3.5">
           <label class="check"><input id="monitor" type="checkbox"> Live conversation · headphones or virtual cable</label>
           <p class="hint" id="micHint">Speak in your usual accent. Record up to 60 seconds.</p>
         </div>
@@ -39,7 +39,7 @@
       </div>
     </section>
   </div>
-  <details><summary>About the voices</summary><p>Meera and Arjun are Malayalam synthesis models. The microphone presets adjust pitch and vocal resonance in your browser. The requested ages and regional accent are listening targets. For a specific Malabar voice, configure a consenting adult speaker’s recording using the reference setup in the README.</p></details>
+  <details><summary>About the voices</summary><p>Meera uses a lower register and quicker phrasing for conversational Malayalam. <a href="/examples/meera-original.wav">Hear the original delivery of the same sample</a>. Arjun is the male Malayalam voice. The microphone presets adjust pitch and vocal resonance in your browser. The requested ages and regional accent are listening targets. For a specific Malabar voice, configure a consenting adult speaker’s recording using the reference setup in the README.</p></details>
 </main>
 <script type="module" src="/studio.js"></script>
 </body></html>
